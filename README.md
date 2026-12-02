@@ -39,6 +39,7 @@ Pro Opus 5 xhigh …\_plus-rust_ ctx 34% · 5h ▒░ 20% → 41% 15:00 · 7j �
 | Contexte occupé | payload, paliers 80 / 90 % |
 | Fenêtre 5 h : jauge fine, valeur, projection à la remise à zéro ou `épuisé`, heure | payload + rythme mesuré, mémorisé dans un cache |
 | Fenêtre 7 j : jauge fine, valeur, marqueurs `~` (mémorisée) et `≈` (estimée) | la plus remplie de la fenêtre globale et de la fenêtre propre au modèle relevée par `/usage` ; seuils selon la famille du modèle |
+| Filet, facultatif : `🛟 3`, fichiers copiés avant modification dans la séance ; à l'alerte, `· 1 sans copie` ou `· muet depuis 4 min` | fichier d'état de la séance, s'il existe — voir [Intégration : le segment filet](#intégration--le-segment-filet) |
 
 Chaque mesure prend le fond de son propre palier — ardoise, ambre sombre à
 l'alerte, rouge sombre au critique — et son cadre l'encre de ses valeurs ;
@@ -84,11 +85,44 @@ Puis, dans `%USERPROFILE%\.claude\settings.json` :
 `%USERPROFILE%\.claude` par `.new` / `.old`, un exécutable en cours d'usage ne
 pouvant être écrasé mais bien renommé.
 
+## Intégration : le segment filet
+
+Le dernier compartiment de la capsule rend compte d'un programme tiers : un
+mod de Claude Code, ou un hook, qui copie chaque fichier avant qu'un outil
+d'écriture ne le modifie. Ce programme n'est pas dans ce dépôt. La ligne de
+statut lit seulement le fichier d'état qu'il publie pour chaque séance :
+
+```
+%USERPROFILE%\.claude\filet\statut\<session_id>.json
+```
+
+```json
+{ "version": 1, "session_id": "…", "copies": 3, "octets": 31744,
+  "crees": 1, "sans_copie": 0, "maj_ms": 1791140941435, "battement_s": 30 }
+```
+
+- `copies` est le nombre affiché, `🛟 3`, sur l'ardoise ; `🛟 0` dit que le
+  filet veille sans avoir encore rien copié.
+- `sans_copie` > 0 fait passer le segment à l'alerte : fond ambre,
+  `🛟 3 · 1 sans copie`.
+- `battement_s` est facultatif. Le programme y promet de republier son état à
+  ce rythme, même sans écriture. Si `maj_ms` (millisecondes Unix) n'a pas
+  bougé depuis trois périodes, le segment passe à l'alerte,
+  `🛟 3 · muet depuis 4 min`. Sans ce champ, rien n'est surveillé.
+- `octets` et `crees` font partie du contrat mais ne sont pas affichés.
+
+Le segment se retire, sans message, quand le fichier manque, dépasse 64 Kio,
+ne se lit pas, porte une autre version ou une autre séance que celle du
+payload. Sans programme qui l'écrive, la ligne est donc celle d'avant la
+2.5.0. L'identifiant de séance n'entre dans le chemin que fait de chiffres
+hexadécimaux et de tirets, 64 caractères au plus. La bouée occupe deux
+cellules, que le calcul des bords et du repli compte comme telles.
+
 ## Contenu du dépôt
 
 | Chemin | Rôle |
 |---|---|
-| `statusline-rs/` | Le crate : `serde_json` et `windows-sys`, rien d'autre ; quinze modules, tests unitaires à attendus figés |
+| `statusline-rs/` | Le crate : `serde_json` et `windows-sys`, rien d'autre ; seize modules, tests unitaires à attendus figés |
 | `statusline.ps1` | Le script PowerShell d'origine : **oracle** du harnais, et repli sans compilation |
 | `test-statusline.ps1` | Harnais de non-régression : les cas sont rejoués dans un `%LOCALAPPDATA%` isolé, sortie 1 à la première divergence |
 | `compiler-statusline.bat` | Compile et déploie ; `/test` fait précéder le dépôt des tests du crate et du harnais, `/check` compile et compare sans rien écrire |
@@ -114,7 +148,9 @@ sous `NO_COLOR`, où elle est, octet pour octet, celle du script. Les cas
 colorés sont couverts par les tests du crate. Seule exception : les deux
 retouches de la 2.3.0 changent la sortie sous `NO_COLOR`, et ont donc été
 portées dans l'oracle à l'identique. La 2.4.0, elle, ne change rien sous
-`NO_COLOR` : l'oracle n'a pas bougé.
+`NO_COLOR` : l'oracle n'a pas bougé. La 2.5.0 non plus : les payloads du
+harnais n'ont pas de `session_id`, le segment filet en est donc toujours
+absent, et les cas qui le portent sont couverts par les tests du crate.
 
 La CI (`.github/workflows/ci.yml`) rejoue `cargo test`, `cargo build
 --release`, `cargo fmt --check` et `cargo clippy --all-targets -- -D warnings`
@@ -130,7 +166,8 @@ CodeQL analyse les workflows et le crate à chaque push.
 
 Le binaire lit le payload que Claude Code lui passe, `~/.claude.json` (type
 d'abonnement, dernier relevé `/usage`) et son propre cache sous
-`%LOCALAPPDATA%\claude-code\` ; il n'ouvre aucune connexion et n'écrit que ce
+`%LOCALAPPDATA%\claude-code\`, et, s'il existe, le fichier d'état du filet de
+la séance (64 Kio au plus) ; il n'ouvre aucune connexion et n'écrit que ce
 cache. Une vulnérabilité se signale par le formulaire privé du dépôt, pas par
 une issue : voir [`SECURITY.md`](SECURITY.md). La branche `main` et les
 tags `v*` sont protégés par des rulesets (ni force-push, ni suppression,
@@ -138,10 +175,13 @@ signature exigée) ; les commits et les tags sont signés.
 
 ## État
 
-Version 2.4.0 — les mesures se lisent une à une : chacune prend le fond et le
-cadre de son propre palier, là où le pire des trois teintait le compartiment
-entier, et la jauge des fenêtres passe de sept à seize crans, en huitièmes de
-bloc sur une rainure. Largeur inchangée, sortie `NO_COLOR` identique. 2.3.0
+Version 2.5.0 — un compartiment facultatif en bout de capsule, le segment
+filet : `🛟 3` au calme, et l'alerte quand une écriture est restée sans copie
+ou que le programme qui publie l'état s'est tu (voir [Intégration : le
+segment filet](#intégration--le-segment-filet)). Sans fichier d'état, la
+sortie est celle de la 2.4.0 à l'octet. 2.4.0 avait fait lire les mesures une
+à une, chacune au fond et au cadre de son propre palier, et porté la jauge des
+fenêtres de sept à seize crans, en huitièmes de bloc sur une rainure. 2.3.0
 avait retiré le segment de version et replié l'emplacement en `…\feuille`,
 2.2.1 borné la lecture du bloc de version (une alerte CodeQL fermée par le code
 plutôt qu'écartée), 2.2.0 apporté la capsule cadrée sur trois rangs.

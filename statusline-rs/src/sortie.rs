@@ -648,17 +648,19 @@ impl Bord {
 /// Compte les cellules qu'un texte occupe à l'écran : ses caractères, moins les
 /// séquences `ESC[…m` qui n'en occupent aucune.
 ///
-/// Tous les glyphes de la ligne font une cellule — chiffres, lettres
-/// accentuées, blocs de densité, flèches, caps Powerline compris —, si bien
-/// que compter les caractères suffit une fois les séquences retirées. Une
-/// séquence CSI court de `ESC[` à son octet final, dans `@`–`~` ; un `ESC`
-/// orphelin compte pour rien.
+/// Les glyphes de la ligne font une cellule — chiffres, lettres accentuées,
+/// blocs de densité, flèches, caps Powerline compris —, si bien que compter
+/// les caractères suffisait une fois les séquences retirées. **Une exception
+/// depuis le 04/10/2026** : la bouée du segment « filet », émoji large, en
+/// occupe deux, comme tout caractère de [`est_large`]. Une séquence CSI court
+/// de `ESC[` à son octet final, dans `@`–`~` ; un `ESC` orphelin compte pour
+/// rien.
 pub(crate) fn largeur_visible(texte: &str) -> usize {
     let mut largeur = 0;
     let mut caracteres = texte.chars().peekable();
     while let Some(c) = caracteres.next() {
         if c != '\u{1b}' {
-            largeur += 1;
+            largeur += if est_large(c) { 2 } else { 1 };
             continue;
         }
         if caracteres.peek() == Some(&'[') {
@@ -671,6 +673,17 @@ pub(crate) fn largeur_visible(texte: &str) -> usize {
         }
     }
     largeur
+}
+
+/// Vrai pour un émoji que le terminal trace sur deux cellules : les blocs
+/// `U+1F300`–`U+1FAFF` (pictogrammes, émoticônes, transports — la bouée
+/// `U+1F6DF` du segment « filet » —, symboles étendus).
+///
+/// Une plage plutôt qu'une table de largeur Unicode complète : la ligne
+/// n'emploie aucun autre caractère large, et une dépendance pour un seul
+/// glyphe ne se justifierait pas.
+fn est_large(c: char) -> bool {
+    matches!(u32::from(c), 0x1F300..=0x1FAFF)
 }
 
 /// Largeur d'une capsule à l'écran : les deux caps, chaque compartiment avec

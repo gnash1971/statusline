@@ -27,7 +27,13 @@ statut. Il lit :
   (`CLAUDE_STATUSLINE_CONFIG` en désigne un autre) ;
 - le dossier `.git` le plus proche du répertoire courant, pour la branche ;
 - son cache `claude-code\statusline-cache.json` sous `%LOCALAPPDATA%` (repli
-  `%TEMP%`), pour projeter le rythme de consommation.
+  `%TEMP%`), pour projeter le rythme de consommation ;
+- depuis la 2.5.0, s'il existe, `.claude\filet\statut\<session_id>.json` sous
+  `%USERPROFILE%`, le fichier d'état qu'un programme tiers publie pour le
+  segment filet (README, « Intégration : le segment filet »). La lecture est
+  plafonnée à 64 Kio, et l'identifiant de séance du payload n'entre dans le
+  chemin que fait de chiffres hexadécimaux et de tirets, 64 caractères au
+  plus : ni séparateur ni `..`, rien qui sorte de ce dossier.
 
 Il écrit ce seul cache, plus un journal de diagnostic si `analyser-journal.ps1`
 l'a activé. Il n'ouvre **aucune connexion réseau**, ne lance aucun processus

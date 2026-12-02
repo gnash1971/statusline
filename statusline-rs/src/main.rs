@@ -127,6 +127,7 @@ mod conversions;
 mod depot;
 mod disque;
 mod fenetres;
+mod filet;
 mod journal;
 mod largeur;
 mod modele;
@@ -144,6 +145,7 @@ use crate::abonnement::lire_config;
 use crate::capture::capturer;
 use crate::conversions::{champ, en_texte, est_vrai};
 use crate::fenetres::segment_fenetres;
+use crate::filet::segment_filet;
 use crate::journal::{journaliser, noter_panique};
 use crate::largeur::largeur_console;
 use crate::reglages::{MARGE_LARGEUR, MODELE_PAR_DEFAUT, RVB_CORPS, RVB_LIEU, RVB_TETE};
@@ -224,11 +226,19 @@ fn assembler_ligne(donnees: &Value, modele: &str) -> String {
             .map(Some),
     );
 
+    // Le filet ferme la capsule — chantier « segment filet », 04/10/2026 : un
+    // compartiment à fond par palier, pour que l'ambre d'alerte ne paraisse que
+    // sur une écriture restée sans copie, ou sur un filet muet qui a manqué ses
+    // battements (lot 13 du filet, 03/12/2026) ; absent tant que le mod n'a
+    // rien publié pour cette séance.
+    let profil = std::env::var_os("USERPROFILE").map(std::path::PathBuf::from);
+
     let capsule = vec![
         Compartiment::nouveau(RVB_TETE, vec![segment_abonnement(config.as_ref())]),
         Compartiment::nouveau(RVB_CORPS, vec![Some(segment_modele(donnees, modele))]),
         Compartiment::nouveau(RVB_LIEU, vec![segment_emplacement(donnees)]),
         Compartiment::mesures(mesures),
+        Compartiment::mesures(vec![segment_filet(donnees, profil.as_deref())]),
     ];
 
     // La sonde est lue une seconde fois par le journal, quelques microsecondes

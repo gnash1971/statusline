@@ -434,10 +434,11 @@ pub(crate) const UNITE_POURCENT: &str = "%";
 // terminal n'entre plus que dans un seul rapport, celui du corps contre son
 // fond (1,7:1 sur Dark+), qui dit si la forme se voit.
 //
-// Les teintes de fond sont des triplets `r;g;b` nus, sans préfixe SGR : la
-// même sert de fond au compartiment (`48;2;…`) et d'encre aux caps et à la
-// jonction qui le prolongent (`38;2;…`). Les avant-plans sont des séquences
-// complètes, comme avant.
+// Les teintes de fond sont des triplets `r;g;b` nus, sans préfixe SGR, posés
+// en fond du compartiment (`48;2;…`) ; les caps et les jonctions ont leur
+// propre encre, `RVB_CONTOUR` et ses variantes de palier — ce n'est plus le
+// triplet de fond qui les trace (relevé le 04/10/2026, chantier « filet »).
+// Les avant-plans sont des séquences complètes, comme avant.
 //
 // D'où viennent ces valeurs, et ce qu'elles ont remplacé : `statusline-rust.md`
 // §23. En un mot : le vert 22/157 de la pastille d'emplacement, le gris 245 du
@@ -713,3 +714,43 @@ pub(crate) const NOM_TEMOIN_JOURNAL: &str = "statusline-journal.on";
 /// seconde réécrirait sinon le fichier indéfiniment.
 pub(crate) const NOM_CAPTURE: &str = "statusline-payload.json";
 pub(crate) const NOM_TEMOIN_CAPTURE: &str = "statusline-payload.on";
+
+// ---------------------------------------------------------------------------
+// Segment « filet » — 04/10/2026
+// ---------------------------------------------------------------------------
+//
+// Dernier compartiment de la capsule : ce que le mod « filet » de Claude Code a
+// copié dans la séance — une copie de chaque fichier avant qu'un outil ne
+// l'écrive. Le mod publie un petit fichier d'état par séance ; ce crate le lit
+// à chaque rafraîchissement. Voir [`crate::filet`].
+
+/// Glyphe du segment : la bouée `U+1F6DF`, choisie par l'utilisateur sur la
+/// planche de comparaison du 04/10/2026 (variante B1) contre un glyphe d'une
+/// cellule. Émoji large, elle occupe **deux** cellules : d'où la règle de
+/// largeur de [`crate::sortie::largeur_visible`], sans laquelle les bords de
+/// la capsule s'arrêteraient une cellule trop tôt (variante D1 de la planche).
+pub(crate) const GLYPHE_FILET: &str = "\u{1F6DF}";
+
+/// Dossier du fichier d'état sous le profil de l'utilisateur, segment par
+/// segment : `<profil>\.claude\filet\statut\<session_id>.json`.
+pub(crate) const DOSSIER_STATUT_FILET: [&str; 3] = [".claude", "filet", "statut"];
+
+/// Seule version du contrat que ce crate sait lire ; une autre retire le
+/// segment plutôt que d'afficher une valeur mal comprise.
+pub(crate) const VERSION_STATUT_FILET: u64 = 1;
+
+/// Au-delà de cette taille, le fichier d'état est ignoré : le contrat tient en
+/// une centaine d'octets, un fichier plus gros n'est pas le sien.
+pub(crate) const TAILLE_MAX_STATUT_FILET: u64 = 64 * 1024;
+
+/// Longueur maximale d'un identifiant de séance accepté dans un chemin.
+pub(crate) const LONGUEUR_MAX_SESSION: usize = 64;
+
+/// Battements manqués au-delà desquels le filet est tenu pour muet. Le mod
+/// écrit `battement_s` quand il republie son état à ce rythme, même sans
+/// écriture (lot 13 du filet, 03/12/2026) : trois périodes sans mise à jour,
+/// 90 s au rythme de 30 s, et le segment passe à l'alerte. Trois plutôt
+/// qu'une : une republication retardée par un poste chargé ne doit pas
+/// suffire. Un filet que le moteur a déchargé — le 29/11 sous la charge, le
+/// 02/12 pendant un redémarrage de Google Drive — ne republie plus rien.
+pub(crate) const BATTEMENTS_MANQUES_FILET: i64 = 3;

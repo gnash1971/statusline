@@ -2246,3 +2246,102 @@ le leur. Légendes et texte relus, copie préalable dans
 - **Les pistes D et E**, notées au canevas : l'effort en cinq marches de largeur
   fixe, qui ôterait à l'emplacement sa dérive de trois colonnes, et une capsule
   à deux rangs ou à un seul, qui rendrait la hauteur que le cadre coûte.
+
+## 27. Le segment filet — 04/10/2026, et son battement — 03/12/2026
+
+Le « filet » est un mod de Claude Code, hors de ce crate : il copie chaque
+fichier avant qu'un outil d'écriture ne le modifie. Claude Code affichait son
+statut sur une ligne à part, préfixée de son nom. L'utilisateur l'a mené d'un
+trait au bout de sa ligne de statut, puis a choisi un compartiment dans la
+capsule. Le lot a été rédigé avant toute ligne de code,
+`.claude\CHANTIER-statusline-filet.md`, et ses trois questions de rendu
+tranchées sur un script de comparaison collé dans Windows Terminal, puis sur
+une capture dans Claude Code.
+
+### Un fichier, pas un canal
+
+Un mod n'atteint pas la ligne de statut : rien, dans l'interface des mods, ne
+lui permet d'y écrire. Le mod publie donc, après chaque copie, un fichier
+d'état par séance, `<profil>\.claude\filet\statut\<session_id>.json`, contrat
+version 1. Le binaire le lit à chaque rafraîchissement, sous le `session_id`
+de son payload, et le profil vient de `USERPROFILE`. La fonction de lecture
+reçoit les deux en paramètres : les tests ne touchent pas à l'environnement.
+
+Le **silence est la règle**. Fichier absent, illisible, au-delà de 64 Kio,
+d'une autre version ou d'une autre séance : le compartiment se retire, sans
+message et sans entrée au journal. La mécanique existante retirait déjà les
+compartiments vides. Sans mod, la ligne est celle de la 2.4.0 **à l'octet**,
+en couleur comme sous `NO_COLOR`. L'identifiant de séance n'entre dans un
+chemin que fait de chiffres hexadécimaux et de tirets, 64 caractères au plus,
+pour qu'aucun payload ne fasse lire un fichier hors du dossier d'état.
+
+### Trois questions, tranchées à l'écran
+
+- **Contenu** : `🛟 3`, le nombre de copies seul. La taille et le détail vont
+  au panneau du mod ; la capsule dit seulement que le filet a travaillé.
+- **Glyphe** : la bouée, U+1F6DF, contre la recommandation d'un glyphe d'une
+  cellule. C'est la seule question qui a coûté du code. Le crate comptait un
+  caractère par cellule, et un émoji large en occupe deux : les bords haut et
+  bas se seraient arrêtés une cellule trop tôt, et le repli aurait
+  sous-estimé la largeur. La variante qui le montrait figurait sur la planche.
+  `largeur_visible` compte désormais deux cellules pour `U+1F300`–`U+1FAFF`
+  (`est_large`, `sortie.rs`). Une table de largeur Unicode, pour un seul
+  glyphe, aurait été une dépendance de trop.
+- **Teinte** : l'ardoise au calme ; le palier d'alerte (fond `RVB_ALERTE`,
+  contour ambre) quand une écriture est restée sans copie,
+  `🛟 3 · 1 sans copie`. L'utilisateur avait d'abord retenu la variante qui
+  montrait l'échec ; la question, reposée avec la règle de `reglages.rs`
+  (« l'ambre est le palier d'alerte »), a donné la recommandation. Le
+  compartiment est un `Fond::ParPalier` comme celui des mesures, si bien
+  qu'aucun code de teinte n'a été écrit.
+
+Le même jour, l'utilisateur a voulu voir le segment **dès l'ouverture** de la
+séance. Le mod publie un état à zéro au démarrage d'une séance interactive,
+et `lire_etat` ne l'écarte plus : `🛟 0` dit que le filet veille.
+
+### Le battement — 03/12/2026
+
+Le 29/11 puis le 02/12, le moteur des mods a déchargé le filet en cours de
+séance. Le mod ne republiait plus rien, et la capsule gardait son dernier
+compte, figé : elle affirmait une protection qui n'existait plus. Le lot 13
+du filet ajoute au contrat un champ facultatif, `battement_s`, sans changer
+de version, chaque programme lisant l'ancien état de l'autre. Le mod promet
+ainsi de republier son état toutes les 30 s, même sans écriture.
+
+Le segment surveille alors `maj_ms`. Au-delà de trois périodes sans mise à
+jour (`BATTEMENTS_MANQUES_FILET`), il passe à l'alerte,
+`🛟 3 · muet depuis 4 min`, et les deux motifs s'ajoutent au besoin. Sans
+`battement_s`, cas d'une séance non interactive ou d'un mod antérieur, rien
+n'est surveillé. Un `maj_ms` dans le futur, après une horloge reculée, vaut
+un silence nul.
+
+Une sonde sur le binaire déployé, avec un fichier d'état fictif vieux de
+600 s, affichait « muet depuis 9 min ». `temps::maintenant`, à la seconde,
+faisait tomber le silence juste sous la minute ronde. `filet.rs` mesure
+désormais à la milliseconde, et un test garde le cas.
+
+### La règle du §6, une onzième fois — et sans le dégel
+
+Les payloads du harnais n'ont pas de `session_id`. Le segment en est donc
+toujours absent, et ces cas sont la non-régression du lot : **aucune
+divergence sur 109 cas**, l'oracle reste gelé. Les cas qui portent le
+segment, en couleur comme sous `NO_COLOR`, sont couverts par les tests du
+crate : **100 tests**, dont le contrat, le calme et l'alerte avec la largeur
+de la bouée, l'identifiant hostile, et deux cas de bout en bout sur un profil
+fictif, dont l'un à l'heure réelle. Durée relevée le 04/10, binaire release
+lancé depuis `C:`, 20 lancements : 12,6 et 12,9 ms sans fichier d'état, 14,2 ms
+avec. Un compartiment de plus coûte sa largeur et trois cellules ; le repli
+le passe au rang suivant, sans cas particulier. Version **2.5.0**, qui
+regroupe le segment et son battement : le premier n'avait pas été publié à
+part.
+
+### Ce qui reste ouvert
+
+- **Un vrai déchargement.** L'alerte « muet » a été vue sur une sonde, pas
+  sur un filet réellement tombé : à confirmer le jour où il arrive.
+- **Le battement après un `/clear`.** Le 03/12, dans une séance ouverte par
+  un `/clear`, le mod publiait ses copies sans `battement_s` : la ligne n'y
+  surveille donc rien, conformément au contrat. C'est un point du mod, pas de
+  ce crate.
+- **Le guide** ne montre pas encore le segment : `generer-guide.ps1` n'a pas
+  de cas qui écrive un fichier d'état.

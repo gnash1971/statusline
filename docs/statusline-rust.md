@@ -2339,9 +2339,11 @@ part.
 
 - **Un vrai déchargement.** L'alerte « muet » a été vue sur une sonde, pas
   sur un filet réellement tombé : à confirmer le jour où il arrive.
-- **Le battement après un `/clear`.** Le 03/12, dans une séance ouverte par
-  un `/clear`, le mod publiait ses copies sans `battement_s` : la ligne n'y
-  surveille donc rien, conformément au contrat. C'est un point du mod, pas de
-  ce crate.
+- **Le battement après un `/resume`.** Le 03/12, dans une séance ouverte par
+  un `/clear`, le mod publiait ses copies sans `battement_s`. La cause était
+  le `/resume` fait juste avant dans le processus : le mod arrêtait son
+  battement sans le réarmer. Corrigé côté mod le même jour (lot 14 du
+  filet) ; la ligne n'y surveillait rien, conformément au contrat, et ce
+  crate n'a pas changé.
 - **Le guide** ne montre pas encore le segment : `generer-guide.ps1` n'a pas
   de cas qui écrive un fichier d'état.

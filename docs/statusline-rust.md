@@ -2347,3 +2347,84 @@ part.
   crate n'a pas changé.
 - **Le guide** ne montre pas encore le segment : `generer-guide.ps1` n'a pas
   de cas qui écrive un fichier d'état.
+
+## 28. Le contexte rapporté au plafond du modèle — 06/12/2026
+
+Claude Code 2.1.336 a changé le sens de `context_window.used_percentage` : il
+se rapporte désormais à la **fenêtre de compaction automatique**
+(`autoCompactWindow`, réglée par `/autocompact`), et non plus à
+`context_window_size`. Le changelog le dit en une ligne ; une capture du
+payload sur 2.1.337 le chiffre : 131 865 jetons en contexte,
+`used_percentage` à 19 — soit 131 865 / 700 000, la fenêtre d'Opus 5.5 sur ce
+poste —, `context_window_size` à 1 000 000. Le segment affichait donc 19 % là
+où le plafond du modèle n'était occupé qu'à 13 %, et la chute après la mise à
+jour se lisait comme une compaction qui ne venait pas.
+
+### Le calcul
+
+À la demande de l'utilisateur, `segment_contexte` recalcule la part du
+plafond (`pourcent_du_plafond`) : la somme d'`input_tokens`,
+`cache_creation_input_tokens` et `cache_read_input_tokens` de `current_usage`,
+sur `context_window_size`. C'est le numérateur même de Claude Code, relu dans
+le bundle : seul le dénominateur change. `total_input_tokens` portait la même
+valeur dans la capture, et le changelog le recommande, mais `current_usage`
+est ce que Claude Code additionne lui-même ; le lire garde la mesure alignée
+sur la sienne si les deux champs venaient à diverger.
+
+Deux garde-fous :
+
+- `used_percentage` reste la **condition d'affichage** : nul avant le premier
+  appel et après un `/compact`, il retire le segment même quand
+  `current_usage` porte encore les jetons d'avant le compactage ;
+- un champ manquant, non numérique ou négatif, ou un plafond nul, fait
+  **retomber sur `used_percentage`** plutôt que de calculer sur une somme
+  partielle. Les versions antérieures de Claude Code et les payloads du
+  harnais, qui n'ont pas `current_usage`, passent par là.
+
+### Les paliers, de 80 et 90 à 40 et 50
+
+Rapportés au plafond, 80 et 90 % ne s'allumaient plus : Opus 5.5 compacte
+vers 700 000 jetons, soit 70 % du plafond, et le segment retombait avant
+d'atteindre le premier palier. L'utilisateur les a fait descendre à **40 et
+50 %**, soit 400 000 et 500 000 jetons sur un modèle à 1M : l'alerte arrive
+assez tôt pour placer un `/compact` ou un `/clear` à un point de pause choisi.
+L'oracle garde 80 et 90 : ses paliers ne posent que de la couleur, que le
+harnais ignore.
+
+Le guide suit : la figure `paliers` passe de 82 et 93 % à 45 et 55 %,
+régénérée sur le binaire 2.5.2 (`generer-guide.ps1 -Filtre paliers`, ancienne
+image dans la copie du lot) ; le paragraphe sur le contexte et le `README.md`
+du dépôt disent la nouvelle source et les nouveaux seuils.
+
+Vérifié sur le binaire déployé, cache détourné : le payload réel capturé
+donne `ctx 13%` (19 auparavant) ; deux variantes fictives à 424 000 et
+524 000 jetons donnent 42 % sur fond ambre sombre et 52 % sur fond rouge
+sombre.
+
+### La règle du §6, une douzième fois — et sans le dégel
+
+Les payloads du harnais n'ont pas de `current_usage` : le repli joue partout,
+et **aucune divergence sur 109 cas**, en 2.5.1 (le calcul) comme en 2.5.2
+(les paliers). **103 tests**,
+dont trois neufs — le relevé de la capture, les replis, le retrait sur
+`used_percentage` nul — et celui des paliers réécrit sur les bornes 39, 40,
+49 et 50, verts avec et sans `NO_COLOR` ; clippy `-D warnings` propre.
+Versions **2.5.1** (le calcul) puis **2.5.2** (les paliers), copie des sources
+et des documents dans `.backups\20261206-122244_avant-ctx-plafond\`.
+
+### La Release 2.5.2
+
+Publiée le même jour, la 2.5.1 étant restée locale. Elle porte aussi les deux
+PR Dependabot ouvertes depuis octobre, appliquées à la source et non
+fusionnées sur GitHub : `serde_json` 1.0.151 → 1.0.154 (#4, empreinte du
+`Cargo.lock` identique à la PR), `dtolnay/rust-toolchain` et
+`Swatinem/rust-cache` v2.9.3 dans `ci.yml` (#5). Les 40 et 50 % étant réglés
+pour un modèle à 1M compactant vers 600 000 ou 700 000 jetons, le guide et le
+commentaire de `SEUIL_CONTEXTE` disent désormais comment les ajuster à une
+autre fenêtre (`/context`), plutôt que de citer le réglage du poste.
+
+### Ce qui reste ouvert
+
+- **Les états d'alerte du contexte à l'écran** : avec des paliers bas, ils
+  seront vus dès la prochaine longue séance, ce qui fermera aussi la
+  première question ouverte du §26.

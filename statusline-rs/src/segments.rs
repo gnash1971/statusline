@@ -258,7 +258,8 @@ fn formater_jetons(jetons: f64) -> String {
 ///
 /// Le marqueur ne dit pas « ce modèle peut faire 1M », mais « cette session-ci
 /// tourne en 1M » : `context_window_size` est la fenêtre **effective**, celle
-/// sur laquelle Claude Code calcule le pourcentage affiché juste après. C'est
+/// sur laquelle se calcule le pourcentage du segment de contexte
+/// ([`segment_contexte`]), et non la fenêtre de compaction. C'est
 /// ce qui en fait le bon champ à lire — plutôt que `exceeds_200k_tokens`, qui
 /// est la cause du basculement et non son résultat, et qui ne dirait rien de la
 /// taille atteinte.
@@ -350,12 +351,63 @@ pub(crate) fn segment_modele(donnees: &Value, modele: &str) -> String {
     morceaux.join(" ")
 }
 
+/// Champs de `context_window.current_usage` qui forment le contexte envoyé :
+/// les trois que Claude Code additionne lui-même pour son `used_percentage`,
+/// la sortie restant hors du compte.
+const CHAMPS_CONTEXTE_ENVOYE: [&str; 3] = [
+    "input_tokens",
+    "cache_creation_input_tokens",
+    "cache_read_input_tokens",
+];
+
+/// Calcule l'occupation du contexte en pourcent du plafond du modèle, ou
+/// `None` quand le payload ne porte pas de quoi le faire.
+///
+/// Le numérateur est celui de Claude Code, la somme des trois champs d'entrée
+/// de `current_usage` ; seul le dénominateur change, `context_window_size` au
+/// lieu de la fenêtre de compaction. Un champ absent, non numérique ou négatif,
+/// ou un plafond nul, rend `None` : mieux vaut retomber sur la mesure de Claude
+/// Code que d'en fabriquer une sur une somme partielle.
+fn pourcent_du_plafond(contexte: &Value) -> Option<i64> {
+    let plafond = convertir_nombre(champ(contexte, "context_window_size"))?;
+    if plafond <= 0.0 {
+        return None;
+    }
+
+    let usage = champ(contexte, "current_usage");
+    let mut jetons = 0.0;
+    for nom in CHAMPS_CONTEXTE_ENVOYE {
+        let valeur = convertir_nombre(champ(usage, nom))?;
+        if valeur < 0.0 {
+            return None;
+        }
+        jetons += valeur;
+    }
+
+    convertir_pourcent(&Value::from(jetons / plafond * 100.0))
+}
+
 /// Produit le segment d'occupation du contexte, avec le palier qu'il atteint —
 /// celui de son fond et de son contour dans la capsule, depuis le 24/09/2026.
 ///
-/// `used_percentage` est nul avant le premier appel API, et de nouveau après un
-/// /compact tant que rien n'a été renvoyé : le segment disparaît alors, plutôt
-/// que d'afficher un « ctx 0% » qui se lirait comme une mesure.
+/// **Le pourcentage se rapporte au plafond du modèle depuis le 06/12/2026.**
+/// Claude Code 2.1.336 a rapporté `used_percentage` à la fenêtre de compaction
+/// automatique (`/autocompact`) au lieu de `context_window_size` : avec une
+/// fenêtre de 700 000 jetons sur un modèle à 1M, le même contexte passait de
+/// 13 % à 19 %. À la demande de l'utilisateur, le segment recalcule la part du
+/// plafond ([`pourcent_du_plafond`]) et ne retombe sur `used_percentage` que si
+/// le payload n'en donne pas les éléments — version antérieure, ou cas du
+/// harnais, qui n'en portent aucun.
+///
+/// Les paliers s'appliquent à cette part du plafond, d'où leur descente à 40 et
+/// 50 % le même jour (`SEUIL_CONTEXTE`) : une fenêtre de compaction réglée
+/// sous le premier palier compacterait avant qu'il ne s'allume. À 700 000 sur
+/// 1M, le segment plafonne vers 70 %.
+///
+/// `used_percentage` reste la condition d'affichage. Il est nul avant le
+/// premier appel API, et de nouveau après un /compact tant que rien n'a été
+/// renvoyé : le segment disparaît alors, plutôt que d'afficher un « ctx 0% »
+/// qui se lirait comme une mesure, ou une part du plafond d'avant le compactage.
 ///
 /// Sans jauge, en couleur comme sous `NO_COLOR` : le contexte se compacte, il
 /// ne se remplit pas vers un plafond qu'on subit — voir `BLOCS_JAUGE` dans
@@ -367,7 +419,8 @@ pub(crate) fn segment_contexte(donnees: &Value) -> Option<Segment> {
         return None;
     }
 
-    let pourcent = convertir_pourcent(champ(contexte, "used_percentage"))?;
+    let mesure_de_claude_code = convertir_pourcent(champ(contexte, "used_percentage"))?;
+    let pourcent = pourcent_du_plafond(contexte).unwrap_or(mesure_de_claude_code);
 
     let (texte, palier) = formater_mesure(
         "ctx",
@@ -464,18 +517,14 @@ mod tests {
         use crate::sortie::Palier;
 
         let a = |p: i64| json!({ "context_window": { "used_percentage": p } });
-        assert_eq!(
-            segment_contexte(&a(34)).map(|s| s.palier),
-            Some(Palier::Aucun)
-        );
-        assert_eq!(
-            segment_contexte(&a(80)).map(|s| s.palier),
-            Some(Palier::Alerte)
-        );
-        assert_eq!(
-            segment_contexte(&a(92)).map(|s| s.palier),
-            Some(Palier::Critique)
-        );
+        let palier = |p: i64| segment_contexte(&a(p)).map(|s| s.palier);
+        // Paliers à 40 et 50 % depuis le 06/12/2026, bornes comprises.
+        assert_eq!(palier(34), Some(Palier::Aucun));
+        assert_eq!(palier(39), Some(Palier::Aucun));
+        assert_eq!(palier(40), Some(Palier::Alerte));
+        assert_eq!(palier(49), Some(Palier::Alerte));
+        assert_eq!(palier(50), Some(Palier::Critique));
+        assert_eq!(palier(92), Some(Palier::Critique));
         let texte = segment_contexte(&a(50))
             .map(|s| s.texte)
             .unwrap_or_default();
@@ -486,6 +535,108 @@ mod tests {
         // Sans mesure, pas de segment — et donc pas de palier à remonter.
         assert!(segment_contexte(&json!({ "context_window": {} })).is_none());
         assert!(segment_contexte(&json!({})).is_none());
+    }
+
+    /// Fabrique un payload de contexte tel que Claude Code 2.1.337 l'envoie :
+    /// `used_percentage` rapporté à la fenêtre de compaction, plafond et
+    /// consommation de la dernière requête à côté.
+    fn payload_contexte(mesure: Value, plafond: Value, usage: Value) -> Value {
+        json!({ "context_window": {
+            "used_percentage": mesure,
+            "context_window_size": plafond,
+            "current_usage": usage
+        } })
+    }
+
+    /// Consommation fictive de la dernière requête, en jetons d'entrée.
+    fn usage(entree: i64, creation: i64, lecture: i64) -> Value {
+        json!({
+            "input_tokens": entree,
+            "output_tokens": 837,
+            "cache_creation_input_tokens": creation,
+            "cache_read_input_tokens": lecture
+        })
+    }
+
+    /// Le segment tel qu'il s'écrit pour un `used_percentage` seul, sans rien
+    /// pour recalculer : la forme d'avant le 06/12/2026, qui sert d'attendu.
+    fn segment_attendu(pourcent: i64) -> Option<Segment> {
+        segment_contexte(&json!({ "context_window": { "used_percentage": pourcent } }))
+    }
+
+    /// Relevé du 06/12/2026 sur 2.1.337, fenêtre de compaction à 700 000 :
+    /// 131 865 jetons font 19 % de la fenêtre et 13 % du plafond. La sortie
+    /// (837) reste hors du compte, comme chez Claude Code.
+    #[test]
+    fn le_contexte_se_rapporte_au_plafond_du_modele() {
+        let releve = payload_contexte(json!(19), json!(1_000_000), usage(2, 4_349, 127_514));
+        assert_eq!(segment_contexte(&releve), segment_attendu(13));
+
+        // Le palier suit la part du plafond, pas la mesure de Claude Code :
+        // 94 % d'une petite fenêtre de compaction, 30 % du plafond, aucune
+        // alerte ; 66 % du plafond, en revanche, est au-delà du palier critique.
+        let petite_fenetre =
+            payload_contexte(json!(94), json!(1_000_000), usage(0, 1_000, 300_000));
+        assert_eq!(
+            segment_contexte(&petite_fenetre).map(|s| s.palier),
+            Some(crate::sortie::Palier::Aucun)
+        );
+        assert_eq!(segment_contexte(&petite_fenetre), segment_attendu(30));
+        let pres_du_compactage =
+            payload_contexte(json!(94), json!(1_000_000), usage(0, 1_000, 660_000));
+        assert_eq!(
+            segment_contexte(&pres_du_compactage).map(|s| s.palier),
+            Some(crate::sortie::Palier::Critique)
+        );
+        assert_eq!(segment_contexte(&pres_du_compactage), segment_attendu(66));
+
+        // Au-delà du plafond, la part est ramenée à 100 comme toute mesure.
+        let deborde = payload_contexte(json!(100), json!(200_000), usage(0, 0, 250_000));
+        assert_eq!(segment_contexte(&deborde), segment_attendu(100));
+    }
+
+    /// Sans les éléments du calcul, la mesure de Claude Code est gardée telle
+    /// quelle : payload antérieur, champ manquant ou faux, plafond nul.
+    #[test]
+    fn le_contexte_retombe_sur_la_mesure_de_claude_code() {
+        let sans_usage = json!({ "context_window": {
+            "used_percentage": 19, "context_window_size": 1_000_000
+        } });
+        assert_eq!(segment_contexte(&sans_usage), segment_attendu(19));
+
+        let sans_plafond = json!({ "context_window": {
+            "used_percentage": 19, "current_usage": usage(2, 4_349, 127_514)
+        } });
+        assert_eq!(segment_contexte(&sans_plafond), segment_attendu(19));
+
+        let incomplet = payload_contexte(
+            json!(19),
+            json!(1_000_000),
+            json!({ "input_tokens": 2, "cache_read_input_tokens": 127_514 }),
+        );
+        assert_eq!(segment_contexte(&incomplet), segment_attendu(19));
+
+        let negatif = payload_contexte(json!(19), json!(1_000_000), usage(-2, 4_349, 127_514));
+        assert_eq!(segment_contexte(&negatif), segment_attendu(19));
+
+        let mut texte = payload_contexte(json!(19), json!(1_000_000), usage(2, 4_349, 127_514));
+        texte["context_window"]["current_usage"]["cache_read_input_tokens"] = json!("beaucoup");
+        assert_eq!(segment_contexte(&texte), segment_attendu(19));
+
+        for plafond in [json!(0), json!(-1_000_000), json!("1M"), Value::Null] {
+            let p = payload_contexte(json!(19), plafond.clone(), usage(2, 4_349, 127_514));
+            assert_eq!(segment_contexte(&p), segment_attendu(19), "{plafond:?}");
+        }
+    }
+
+    /// `used_percentage` reste la condition d'affichage : nul, il retire le
+    /// segment même quand `current_usage` porte encore des jetons — ceux
+    /// d'avant un /compact, qui ne mesurent plus rien.
+    #[test]
+    fn le_contexte_se_retire_sans_mesure_de_claude_code() {
+        let apres_compact =
+            payload_contexte(Value::Null, json!(1_000_000), usage(2, 4_349, 127_514));
+        assert!(segment_contexte(&apres_compact).is_none());
     }
 
     /// Fabrique un payload ne portant que la taille de fenêtre voulue.

@@ -663,9 +663,11 @@ function Get-Cas {
 
         @{ Id = 'paliers'; Largeur = 120; Sorties = @(
             @{ Etiquette = 'contexte à 34 % : ardoise'; Payload = (Json (Avec $courant (Mesures 34 29 45))) }
-            @{ Etiquette = 'contexte à 82 % : alerte, le contexte seul passe à l''ambre, son cadre aussi'; Payload = (Json (Avec $courant (Mesures 82 29 45))) }
-            @{ Etiquette = 'contexte à 93 % : critique, rouge sombre, cadre corail, valeur en gras'; Payload = (Json (Avec $courant (Mesures 93 29 45))) }
-            @{ Etiquette = 'contexte à 93 %, 7 jours à 78 % : chaque mesure son palier ; l''arc entre deux mesures prend le pire'; Payload = (Json (Avec $courant (Mesures 93 29 78))) }
+            # Paliers du contexte à 40 et 50 % depuis le 06/12/2026 (2.5.2) : 82 et
+            # 93 % sont devenus 45 et 55 %, pour montrer encore l'alerte puis le critique.
+            @{ Etiquette = 'contexte à 45 % : alerte, le contexte seul passe à l''ambre, son cadre aussi'; Payload = (Json (Avec $courant (Mesures 45 29 45))) }
+            @{ Etiquette = 'contexte à 55 % : critique, rouge sombre, cadre corail, valeur en gras'; Payload = (Json (Avec $courant (Mesures 55 29 45))) }
+            @{ Etiquette = 'contexte à 55 %, 7 jours à 78 % : chaque mesure son palier ; l''arc entre deux mesures prend le pire'; Payload = (Json (Avec $courant (Mesures 55 29 78))) }
         ) }
 
         @{ Id = 'largeur-120'; Largeur = 120; Cadre = 'console'; Sorties = @(@{ Payload = (Json $complet); Cache = $ancrage }) }

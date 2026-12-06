@@ -202,8 +202,18 @@ pub(crate) const PALIERS_MAX: [(&str, &str); 2] = [
 ///
 /// Chaque compteur porte deux paliers : franchir le premier appelle à lever le
 /// pied, franchir le second à s'arrêter.
-pub(crate) const SEUIL_CONTEXTE: i64 = 80;
-pub(crate) const SEUIL_CRITIQUE_CONTEXTE: i64 = 90;
+///
+/// **Ceux du contexte descendent de 80 et 90 à 40 et 50 le 06/12/2026**, à la
+/// demande de l'utilisateur, quand le segment est passé à la part du plafond
+/// du modèle (voir [`segment_contexte`](crate::segments::segment_contexte)).
+/// Avec une compaction réglée vers 600 000 ou 700 000 jetons sur 1M, soit 60
+/// à 70 % du plafond, les anciens paliers ne s'allumaient plus jamais avant
+/// elle. À 40 et 50, l'alerte vient à 400 000 et 500 000 jetons, assez tôt
+/// pour placer un /compact ou un /clear à un point de pause choisi. Une autre
+/// fenêtre de compaction, rapportée au plafond (`/context`), appelle d'autres
+/// valeurs : les deux paliers doivent la précéder.
+pub(crate) const SEUIL_CONTEXTE: i64 = 40;
+pub(crate) const SEUIL_CRITIQUE_CONTEXTE: i64 = 50;
 pub(crate) const SEUIL_FENETRE_5H: i64 = 80;
 pub(crate) const SEUIL_CRITIQUE_FENETRE_5H: i64 = 90;
 pub(crate) const SEUIL_FENETRE_7J: i64 = 75;
@@ -370,11 +380,14 @@ pub(crate) const LIBELLE_SANS_REFLEXION: &str = "sans réflexion";
 /// tourne en contexte étendu et le marqueur le dit — voir
 /// [`marqueur_fenetre`](crate::segments::marqueur_fenetre).
 ///
-/// Ce seuil n'est pas décoratif : `context_window.used_percentage` se calcule
-/// sur la fenêtre effective, si bien que le passage au contexte étendu **divise
-/// le pourcentage affiché par cinq** sans que rien n'ait été libéré. Sans le
-/// marqueur, « ctx 12% » ne dit pas 12 % de quoi, et la chute se lirait comme
-/// un compactage.
+/// Ce seuil n'est pas décoratif : le pourcentage du contexte se calcule sur la
+/// fenêtre effective, `context_window_size` — par le segment lui-même depuis
+/// le 06/12/2026, Claude Code rapportant désormais `used_percentage` à la
+/// fenêtre de compaction (voir
+/// [`segment_contexte`](crate::segments::segment_contexte)). Le passage au
+/// contexte étendu **divise donc le pourcentage affiché par cinq** sans que
+/// rien n'ait été libéré. Sans le marqueur, « ctx 12% » ne dit pas 12 % de
+/// quoi, et la chute se lirait comme un compactage.
 pub(crate) const FENETRE_CONTEXTE_ORDINAIRE: f64 = 200_000.0;
 
 /// Durée d'observation minimale avant d'oser une projection, en minutes. En

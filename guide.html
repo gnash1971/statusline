@@ -281,10 +281,19 @@ le sien qui teinte sa tranche : un contexte calme reste sur l'ardoise quand la f
 passe au rouge. Jusqu'à la version 2.3.0, le pire des trois teintait le compartiment entier.</p>
 
 <h3>Le contexte</h3>
-<p><code>ctx</code> affiche <code>context_window.used_percentage</code>. Il est <strong>absent tant
-que la valeur est nulle</strong> — avant le premier appel, et de nouveau après un <code>/compact</code>
-tant que rien n'a été renvoyé — plutôt que d'afficher un « ctx 0 % » qui se lirait comme une mesure.
-Seuils : 80 % et 90 %. Les trois états sont montrés en <a href="#paliers">§ 6</a>.</p>
+<p><code>ctx</code> affiche la <strong>part du plafond du modèle</strong> qu'occupe le contexte : les
+jetons d'entrée de <code>context_window.current_usage</code> sur <code>context_window_size</code>.
+Depuis Claude Code 2.1.336, <code>used_percentage</code> se rapporte à la fenêtre de compaction
+automatique, réglée par <code>/autocompact</code>, et non plus au plafond ; il ne sert plus que de
+repli, quand le payload ne porte pas de quoi calculer. Il reste en revanche la condition
+d'affichage : <code>ctx</code> est <strong>absent tant qu'il est nul</strong> — avant le premier
+appel, et de nouveau après un <code>/compact</code> tant que rien n'a été renvoyé — plutôt que
+d'afficher un « ctx 0 % » qui se lirait comme une mesure.
+Seuils : 40 % et 50 % du plafond. Ils sont réglés pour un modèle à 1M dont la compaction est
+fixée vers 600 000 ou 700 000 jetons, qu'ils précèdent ; si votre fenêtre de compaction occupe
+une autre part du plafond (<code>/context</code> la donne), ajustez
+<code>SEUIL_CONTEXTE</code> et <code>SEUIL_CRITIQUE_CONTEXTE</code> dans <code>reglages.rs</code>.
+Les trois états sont montrés en <a href="#paliers">§ 6</a>.</p>
 
 <h3>La jauge</h3>
 <p>Chaque fenêtre précède sa valeur d'une jauge fine de deux cellules, à seize crans : un cran
@@ -394,7 +403,7 @@ cette même encre : les deux bords au-dessus et au-dessous d'elle, et l'arc qui 
 sépare deux mesures prend l'encre de la plus grave des deux.</p>
 
 <figure class="ajustee">
-  <img src="guide/paliers.svg" alt="Quatre lignes complètes : contexte à 34 % en ardoise ; à 82 % en ambre, cadre ambre ; à 93 % en rouge sombre, cadre corail et valeur en gras ; contexte à 93 % et fenêtre de 7 jours à 78 %, chacun à son palier">
+  <img src="guide/paliers.svg" alt="Quatre lignes complètes : contexte à 34 % en ardoise ; à 45 % en ambre, cadre ambre ; à 55 % en rouge sombre, cadre corail et valeur en gras ; contexte à 55 % et fenêtre de 7 jours à 78 %, chacun à son palier">
   <figcaption><strong>Une mesure, son palier.</strong> Le contexte seul change de fond et de cadre ;
   les fenêtres restent sur l'ardoise. Dernière ligne : contexte critique et fenêtre de 7 jours en
   alerte, chacun le sien — l'arc qui les sépare prend le corail du pire. Le reste de la capsule ne

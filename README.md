@@ -36,7 +36,7 @@ Pro Opus 5 xhigh …\_plus-rust_ ctx 34% · 5h ▒░ 20% → 41% 15:00 · 7j �
 | Abonnement (Pro, Max 5x/20x, Team, Enterprise) | `oauthAccount` de `~/.claude.json` — le payload n'en dit rien |
 | Modèle, fenêtre au-delà de 200 k, effort, marqueurs `fast` / `sans réflexion` | payload |
 | Emplacement relatif au projet (`…\feuille` au-delà d'un sous-dossier), branche Git | payload, `.git/HEAD` |
-| Contexte occupé | payload, paliers 80 / 90 % |
+| Contexte occupé, en part du plafond du modèle | payload : jetons d'entrée de `current_usage` sur `context_window_size`, `used_percentage` en repli ; paliers 40 / 50 % |
 | Fenêtre 5 h : jauge fine, valeur, projection à la remise à zéro ou `épuisé`, heure | payload + rythme mesuré, mémorisé dans un cache |
 | Fenêtre 7 j : jauge fine, valeur, marqueurs `~` (mémorisée) et `≈` (estimée) | la plus remplie de la fenêtre globale et de la fenêtre propre au modèle relevée par `/usage` ; seuils selon la famille du modèle |
 | Filet, facultatif : `🛟 3`, fichiers copiés avant modification dans la séance ; à l'alerte, `· 1 sans copie` ou `· muet depuis 4 min` | fichier d'état de la séance, s'il existe — voir [Intégration : le segment filet](#intégration--le-segment-filet) |

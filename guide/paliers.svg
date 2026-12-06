@@ -2,16 +2,16 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='856' height='388' viewBox='0 0 856 388' role='img' aria-labelledby='titre'>
 <title id='titre'>statusline — paliers</title>
 <desc> ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
- Max 5x  Opus 5 high  …\src (main)  ctx 34%  5h ▋  29% 14:17  7j ▉  45% 
+ Max 5x  Opus 5 high  …\src (main)  ctx 34%  5h ▋  29% 14:34  7j ▉  45% 
  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
- Max 5x  Opus 5 high  …\src (main)  ctx 82%  5h ▋  29% 14:17  7j ▉  45% 
+ Max 5x  Opus 5 high  …\src (main)  ctx 45%  5h ▋  29% 14:34  7j ▉  45% 
  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
- Max 5x  Opus 5 high  …\src (main)  ctx 93%  5h ▋  29% 14:17  7j ▉  45% 
+ Max 5x  Opus 5 high  …\src (main)  ctx 55%  5h ▋  29% 14:34  7j ▉  45% 
  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
  ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
- Max 5x  Opus 5 high  …\src (main)  ctx 93%  5h ▋  29% 14:17  7j █▌ 78% 27/09 09:00 
+ Max 5x  Opus 5 high  …\src (main)  ctx 55%  5h ▋  29% 14:34  7j █▌ 78% 09/12 09:00 
  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔</desc>
 <style>text{font-family:'Cascadia Mono','Consolas','DejaVu Sans Mono',monospace;font-size:15px;dominant-baseline:central;white-space:pre}.l{font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;fill:#8b949e;dominant-baseline:auto}</style>
 <rect x='0.5' y='0.5' width='855' height='387' rx='8' fill='#0f1114' stroke='#2a2f36'/>
@@ -47,12 +47,12 @@
 <text x='428' y='63.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% </text>
 <text x='464' y='63.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>5h </text>
 <text x='500' y='63.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(236,238,241)' xml:space='preserve'>  29</text>
-<text x='536' y='63.5' textLength='72' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 14:17 </text>
+<text x='536' y='63.5' textLength='72' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 14:34 </text>
 <text x='626' y='63.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>7j </text>
 <text x='662' y='63.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(236,238,241)' xml:space='preserve'>  45</text>
 <text x='698' y='63.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% </text>
 <rect x='23' y='74' width='693' height='2.63' fill='rgb(124,132,142)'/>
-<text class='l' x='14' y='119'>contexte à 82 % : alerte, le contexte seul passe à l&apos;ambre, son cadre aussi</text>
+<text class='l' x='14' y='119'>contexte à 45 % : alerte, le contexte seul passe à l&apos;ambre, son cadre aussi</text>
 <rect x='23' y='143.38' width='333' height='2.63' fill='rgb(124,132,142)'/>
 <rect x='356' y='143.38' width='99' height='2.63' fill='rgb(242,171,63)'/>
 <rect x='455' y='143.38' width='261' height='2.63' fill='rgb(124,132,142)'/>
@@ -83,18 +83,18 @@
 <text x='302' y='156.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(198,232,184)' xml:space='preserve'>main</text>
 <text x='338' y='156.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(147,192,142)' xml:space='preserve'>) </text>
 <text x='374' y='156.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>ctx </text>
-<text x='410' y='156.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(242,171,63)' xml:space='preserve'>82</text>
+<text x='410' y='156.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(242,171,63)' xml:space='preserve'>45</text>
 <text x='428' y='156.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% </text>
 <text x='464' y='156.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>5h </text>
 <text x='500' y='156.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(236,238,241)' xml:space='preserve'>  29</text>
-<text x='536' y='156.5' textLength='72' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 14:17 </text>
+<text x='536' y='156.5' textLength='72' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 14:34 </text>
 <text x='626' y='156.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>7j </text>
 <text x='662' y='156.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(236,238,241)' xml:space='preserve'>  45</text>
 <text x='698' y='156.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% </text>
 <rect x='23' y='167' width='333' height='2.63' fill='rgb(124,132,142)'/>
 <rect x='356' y='167' width='99' height='2.63' fill='rgb(242,171,63)'/>
 <rect x='455' y='167' width='261' height='2.63' fill='rgb(124,132,142)'/>
-<text class='l' x='14' y='212'>contexte à 93 % : critique, rouge sombre, cadre corail, valeur en gras</text>
+<text class='l' x='14' y='212'>contexte à 55 % : critique, rouge sombre, cadre corail, valeur en gras</text>
 <rect x='23' y='236.38' width='333' height='2.63' fill='rgb(124,132,142)'/>
 <rect x='356' y='236.38' width='99' height='2.63' fill='rgb(249,148,138)'/>
 <rect x='455' y='236.38' width='261' height='2.63' fill='rgb(124,132,142)'/>
@@ -125,18 +125,18 @@
 <text x='302' y='249.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(198,232,184)' xml:space='preserve'>main</text>
 <text x='338' y='249.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(147,192,142)' xml:space='preserve'>) </text>
 <text x='374' y='249.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>ctx </text>
-<text x='410' y='249.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(249,148,138)' font-weight='bold' xml:space='preserve'>93</text>
+<text x='410' y='249.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(249,148,138)' font-weight='bold' xml:space='preserve'>55</text>
 <text x='428' y='249.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% </text>
 <text x='464' y='249.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>5h </text>
 <text x='500' y='249.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(236,238,241)' xml:space='preserve'>  29</text>
-<text x='536' y='249.5' textLength='72' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 14:17 </text>
+<text x='536' y='249.5' textLength='72' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 14:34 </text>
 <text x='626' y='249.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>7j </text>
 <text x='662' y='249.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(236,238,241)' xml:space='preserve'>  45</text>
 <text x='698' y='249.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% </text>
 <rect x='23' y='260' width='333' height='2.63' fill='rgb(124,132,142)'/>
 <rect x='356' y='260' width='99' height='2.63' fill='rgb(249,148,138)'/>
 <rect x='455' y='260' width='261' height='2.63' fill='rgb(124,132,142)'/>
-<text class='l' x='14' y='305'>contexte à 93 %, 7 jours à 78 % : chaque mesure son palier ; l&apos;arc entre deux mesures prend le pire</text>
+<text class='l' x='14' y='305'>contexte à 55 %, 7 jours à 78 % : chaque mesure son palier ; l&apos;arc entre deux mesures prend le pire</text>
 <rect x='23' y='329.38' width='333' height='2.63' fill='rgb(124,132,142)'/>
 <rect x='356' y='329.38' width='99' height='2.63' fill='rgb(249,148,138)'/>
 <rect x='455' y='329.38' width='153' height='2.63' fill='rgb(124,132,142)'/>
@@ -170,14 +170,14 @@
 <text x='302' y='342.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(198,232,184)' xml:space='preserve'>main</text>
 <text x='338' y='342.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(147,192,142)' xml:space='preserve'>) </text>
 <text x='374' y='342.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>ctx </text>
-<text x='410' y='342.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(249,148,138)' font-weight='bold' xml:space='preserve'>93</text>
+<text x='410' y='342.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(249,148,138)' font-weight='bold' xml:space='preserve'>55</text>
 <text x='428' y='342.5' textLength='18' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% </text>
 <text x='464' y='342.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>5h </text>
 <text x='500' y='342.5' textLength='36' lengthAdjust='spacingAndGlyphs' fill='rgb(236,238,241)' xml:space='preserve'>  29</text>
-<text x='536' y='342.5' textLength='72' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 14:17 </text>
+<text x='536' y='342.5' textLength='72' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 14:34 </text>
 <text x='626' y='342.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>7j </text>
 <text x='671' y='342.5' textLength='27' lengthAdjust='spacingAndGlyphs' fill='rgb(242,171,63)' xml:space='preserve'> 78</text>
-<text x='698' y='342.5' textLength='126' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 27/09 09:00 </text>
+<text x='698' y='342.5' textLength='126' lengthAdjust='spacingAndGlyphs' fill='rgb(169,176,184)' xml:space='preserve'>% 09/12 09:00 </text>
 <rect x='23' y='353' width='333' height='2.63' fill='rgb(124,132,142)'/>
 <rect x='356' y='353' width='99' height='2.63' fill='rgb(249,148,138)'/>
 <rect x='455' y='353' width='153' height='2.63' fill='rgb(124,132,142)'/>

@@ -23,7 +23,7 @@ serde_json = { version = "1.0", default-features = false, features = ["std"] }
 # locale du poste, et la largeur de la console. Les métadonnées de version
 # d'un exécutable n'en font plus partie depuis le retrait du segment de
 # version, le 23/09/2026.
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Storage_FileSystem",
     "Win32_System_Time",
